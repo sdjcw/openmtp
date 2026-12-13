@@ -64,6 +64,7 @@ export default class SettingsDialog extends PureComponent {
     return position;
   };
 
+  // eslint-disable-next-line complexity -- Existing code requires refactoring.
   render() {
     const {
       open,

@@ -1,3 +1,4 @@
+// eslint-disable-next-line complexity -- Existing code requires refactoring.
 exports.semverSatisfies = (version, range) => {
   const [gtOp, gtVersion] = gtSemver(range);
   const [ltOp, ltVersion] = ltSemver(range);

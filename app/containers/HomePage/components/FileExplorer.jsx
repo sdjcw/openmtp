@@ -375,6 +375,7 @@ class FileExplorer extends Component {
     ipcRenderer.send(IpcEvents.REPORT_BUGS_DISPOSE_MTP_REPLY, { error });
   };
 
+  // eslint-disable-next-line complexity -- Existing code requires refactoring.
   _handleUsbHotplugEvent = async (_, { device, eventName }) => {
     const {
       mtpDevice,
@@ -613,6 +614,8 @@ class FileExplorer extends Component {
   };
 
   /* activate actions using keyboard */
+  // Existing keyboard dispatcher needs a separate refactor to reduce complexity.
+  // eslint-disable-next-line complexity
   _handleAcceleratorActivation = ({ type, data }) => {
     const { focussedFileExplorerDeviceType } = this.props;
     const {
@@ -1849,6 +1852,7 @@ class FileExplorer extends Component {
     actionCreateTableClick({ selected }, deviceType);
   };
 
+  // eslint-disable-next-line complexity -- Existing code requires refactoring.
   _handleTableClick = (
     path,
     deviceType,

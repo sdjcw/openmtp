@@ -47,6 +47,7 @@ export default class ToolbarAreaPane extends PureComponent {
       enabled = !mtpDevice.isLoading;
     }
 
+    // eslint-disable-next-line complexity -- Existing code requires refactoring.
     Object.keys(_activeToolbarList).map((a) => {
       const item = _activeToolbarList[a];
 

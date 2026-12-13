@@ -11,6 +11,7 @@ import { inArray } from './funcs';
  *
  * @return {boolean}
  */
+// eslint-disable-next-line complexity -- Existing code requires refactoring.
 export function checkIf(value, condition, comparator) {
   if (IS_PROD) {
     return true;

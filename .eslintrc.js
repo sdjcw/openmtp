@@ -21,6 +21,8 @@ module.exports = {
     },
   },
   rules: {
+    complexity: ['error', 10],
+    'max-depth': ['error', 4],
     'import/no-import-module-exports': [
       'error',
       {

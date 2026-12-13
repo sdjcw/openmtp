@@ -287,6 +287,7 @@ export const initialState = {
   },
 };
 
+// eslint-disable-next-line complexity -- Existing code requires refactoring.
 export default function Home(state = initialState, action) {
   const { type, payload, deviceType = null } = action;
 

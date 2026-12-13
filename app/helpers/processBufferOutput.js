@@ -112,6 +112,8 @@ export const mtpErrors = {
  * @return {Promise<{throwAlert: boolean, logError: boolean, mtpStatus: boolean, reportError: boolean, error: string}|{throwAlert: boolean, logError: boolean, mtpStatus: boolean, reportError: boolean, error: null}>}
  * @private
  */
+// Existing error mapping needs a separate refactor to reduce complexity.
+// eslint-disable-next-line complexity
 export const _processKalamMtpBuffer = async ({ stderr }) => {
   const googleAndroidFileTransferIsActive = `Quit 'Android File Transfer' app (by Google) and Refresh`;
 
@@ -337,6 +339,8 @@ export const _processKalamMtpBuffer = async ({ stderr }) => {
  * @return {Promise<{throwAlert: boolean, logError: boolean, mtpStatus: boolean, reportError: boolean, error: string}|{throwAlert: boolean, logError: boolean, mtpStatus: boolean, reportError: boolean, error: null}>}
  * @private
  */
+// Existing error mapping needs a separate refactor to reduce complexity.
+// eslint-disable-next-line complexity
 export const _processLegacyMtpBuffer = async ({ error, stderr }) => {
   // Error string are used for partial error string matching
   // this will be later used to pick the appropriate error out from the [errorDictionary]
@@ -594,6 +598,7 @@ export const localErrorDictionary = {
   fileNotFound: `File not found! Try again.`,
 };
 
+// eslint-disable-next-line complexity -- Existing code requires refactoring.
 export const processLocalBuffer = ({ error, stderr }) => {
   // Partial error string used for matching the error
   // this will be later used to pick the appropriate error out from the [localErrorDictionary]

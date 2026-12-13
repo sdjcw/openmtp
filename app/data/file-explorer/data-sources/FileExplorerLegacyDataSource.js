@@ -233,6 +233,7 @@ export class FileExplorerLegacyDataSource {
         shell: true,
       });
 
+      // eslint-disable-next-line complexity -- Existing code requires refactoring.
       cmd.stdout.on('data', (data) => {
         bufferedOutput = data.toString();
 
@@ -440,6 +441,7 @@ export class FileExplorerLegacyDataSource {
    * @param storageId
    * @return {Promise<{data: array|null, error: string|null, stderr: string|null}>}
    */
+  // eslint-disable-next-line complexity -- Existing code requires refactoring.
   async listFiles({ filePath, ignoreHidden, storageId }) {
     try {
       const mtpCmdChopIndex = {

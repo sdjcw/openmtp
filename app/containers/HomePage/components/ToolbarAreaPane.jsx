@@ -229,6 +229,7 @@ class ToolbarAreaPane extends PureComponent {
     openExternalUrl(SUPPORT_PAYPAL_URL);
   };
 
+  // eslint-disable-next-line complexity -- Existing code requires refactoring.
   _handleToolbarAction = (itemType, isAccelerator = false) => {
     checkIf(isAccelerator, 'boolean');
 
