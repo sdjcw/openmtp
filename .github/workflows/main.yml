@@ -8,15 +8,15 @@ on:
 
 jobs:
   build:
-    runs-on: macOS-11.00
+    runs-on: macos-14
     steps:
       - name: Setup build environment
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
-          node-version: '16.x'
-      - run: npm install -g cross-env create-dmg
+          node-version: '26.x'
+      - run: npm install -g yarn cross-env create-dmg
       - name: Cloning Git repository
-        uses: actions/checkout@v1
+        uses: actions/checkout@v4
       - name: Attempt to build OpenMTP
         run: |
           yarn
@@ -33,7 +33,7 @@ jobs:
           create-dmg dist/mac/OpenMTP.app dist/dmg 2>&1 || true
           shasum dist/dmg/* >> dist/dmg/CHECKSUM_SHA256.txt
       - name: Upload disk image and checksum as artifact
-        uses: actions/upload-artifact@v1.0.0
+        uses: actions/upload-artifact@v4
         with:
           name: 'Disk Image'
           path: dist/dmg/

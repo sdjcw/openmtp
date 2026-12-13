@@ -142,6 +142,7 @@ export default merge(baseConfig, {
           loader: 'url-loader',
           options: {
             limit: 10000,
+            name: '[sha256:hash:hex:20].[ext]',
             mimetype: 'application/font-woff',
           },
         },
@@ -153,6 +154,7 @@ export default merge(baseConfig, {
           loader: 'url-loader',
           options: {
             limit: 10000,
+            name: '[sha256:hash:hex:20].[ext]',
             mimetype: 'application/font-woff',
           },
         },
@@ -164,6 +166,7 @@ export default merge(baseConfig, {
           loader: 'url-loader',
           options: {
             limit: 10000,
+            name: '[sha256:hash:hex:20].[ext]',
             mimetype: 'application/octet-stream',
           },
         },
@@ -171,7 +174,10 @@ export default merge(baseConfig, {
       // EOT Font
       {
         test: /\.eot(\?v=\d+\.\d+\.\d+)?$/,
-        use: 'file-loader',
+        use: {
+          loader: 'file-loader',
+          options: { name: '[sha256:hash:hex:20].[ext]' },
+        },
       },
       // SVG Font
       {
@@ -180,6 +186,7 @@ export default merge(baseConfig, {
           loader: 'url-loader',
           options: {
             limit: 10000,
+            name: '[sha256:hash:hex:20].[ext]',
             mimetype: 'image/svg+xml',
           },
         },
@@ -192,7 +199,7 @@ export default merge(baseConfig, {
             loader: 'url-loader',
             options: {
               limit: 10000,
-              name: 'images/[path][name].[hash].[ext]',
+              name: 'images/[path][name].[sha256:hash:hex:20].[ext]',
             },
           },
         ],

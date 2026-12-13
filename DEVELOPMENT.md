@@ -4,7 +4,7 @@ Build, package, publish and debug instructions for OpenMTP. For the app itself, 
 
 ## Building from Source
 
-Requirements: [Node.js v16](https://nodejs.org/en/download/ 'Install Node.js v16'), [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git 'Install Git') and [Yarn package manager](https://yarnpkg.com/lang/en/docs/install/ 'Install Yarn package manager')
+Requirements: [Node.js v26 LTS](https://nodejs.org/en/download/ 'Install Node.js v26'), [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git 'Install Git') and [Yarn Classic](https://classic.yarnpkg.com/lang/en/docs/install/ 'Install Yarn Classic')
 
 ### Clone
 
