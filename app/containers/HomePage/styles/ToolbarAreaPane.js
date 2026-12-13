@@ -13,6 +13,8 @@ export const styles = (theme) => {
     toolbarInnerWrapper: {
       display: 'flex',
       alignItems: 'center',
+      flex: 1,
+      minWidth: 0,
     },
     toolbar: {
       width: `auto`,
@@ -30,6 +32,16 @@ export const styles = (theme) => {
     appBar: {},
     navBtns: {
       paddingLeft: 5,
+      '@media (max-width: 1050px)': {
+        paddingLeft: 0,
+        '& button': {
+          padding: 8,
+        },
+      },
+    },
+    viewButton: {
+      marginLeft: 'auto',
+      flexShrink: 0,
     },
     noAppDrag: {
       ...mixins({ theme }).appDragDisable,

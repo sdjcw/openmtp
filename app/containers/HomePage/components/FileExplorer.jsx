@@ -202,6 +202,7 @@ class FileExplorer extends Component {
         },
       },
       directoryGeneratedTime: Date.now(),
+      searchQuery: '',
     };
 
     this.state = {
@@ -250,8 +251,18 @@ class FileExplorer extends Component {
   componentWillReceiveProps({
     directoryLists: nextDirectoryLists,
     showDirectoriesFirst: nextShowDirectoriesFirst,
+    currentBrowsePath: nextCurrentBrowsePath,
   }) {
-    const { deviceType, directoryLists, showDirectoriesFirst } = this.props;
+    const {
+      deviceType,
+      directoryLists,
+      showDirectoriesFirst,
+      currentBrowsePath,
+    } = this.props;
+
+    if (nextCurrentBrowsePath[deviceType] !== currentBrowsePath[deviceType]) {
+      this.setState({ searchQuery: '' });
+    }
 
     const { nodes: prevDirectoryNodes } = directoryLists[deviceType];
     const { nodes: nextDirectoryNodes } = nextDirectoryLists[deviceType];
@@ -627,7 +638,8 @@ class FileExplorer extends Component {
       fileExplorerListingType,
     } = this.props;
     const { tableData, deviceType, event } = data;
-    const { queue, nodes, order, orderBy } = directoryLists[deviceType];
+    const { queue, order, orderBy } = directoryLists[deviceType];
+    const nodes = this.filteredNodes(directoryLists[deviceType].nodes);
 
     // eslint-disable-next-line prefer-destructuring
     const selected = queue.selected;
@@ -1833,16 +1845,22 @@ class FileExplorer extends Component {
   };
 
   _handleSelectAllClick = (deviceType, event) => {
-    const { directoryLists, actionCreateSelectAllClick } = this.props;
-    const selected =
-      directoryLists[deviceType].nodes.map((item) => item.path) || [];
+    const { directoryLists, actionCreateTableClick } = this.props;
+    const visiblePaths = this.filteredNodes(
+      directoryLists[deviceType].nodes
+    ).map((item) => item.path);
+    const currentSelection = directoryLists[deviceType].queue.selected;
     let isChecked = true;
 
     if (event) {
       isChecked = event.target.checked;
     }
 
-    actionCreateSelectAllClick({ selected }, isChecked, deviceType);
+    const selected = isChecked
+      ? Array.from(new Set([...currentSelection, ...visiblePaths]))
+      : currentSelection.filter((path) => !visiblePaths.includes(path));
+
+    actionCreateTableClick({ selected }, deviceType);
   };
 
   _handleSelectionChange = (selected, deviceType) => {
@@ -1872,7 +1890,11 @@ class FileExplorer extends Component {
 
     if (event && event.type === 'click' && event.shiftKey) {
       const { nodes, order, orderBy } = directoryLists[deviceType];
-      const sorted = this.tableSort({ nodes, order, orderBy });
+      const sorted = this.tableSort({
+        nodes: this.filteredNodes(nodes),
+        order,
+        orderBy,
+      });
       const anchor =
         this.selectionAnchor &&
         this.selectionAnchor.deviceType === deviceType &&
@@ -2024,6 +2046,19 @@ class FileExplorer extends Component {
     });
   };
 
+  filteredNodes = (nodes) => {
+    const { searchQuery } = this.state;
+    const query = searchQuery.toLocaleLowerCase();
+
+    return query
+      ? nodes.filter((item) => item.name.toLocaleLowerCase().includes(query))
+      : nodes;
+  };
+
+  _handleSearchChange = (searchQuery) => {
+    this.setState({ searchQuery });
+  };
+
   render() {
     const {
       classes: styles,
@@ -2038,8 +2073,19 @@ class FileExplorer extends Component {
       isStatusBarEnabled,
       fileTransferClipboard,
     } = this.props;
-    const { toggleDialog, togglePasteConfirmDialog, directoryGeneratedTime } =
-      this.state;
+    const {
+      toggleDialog,
+      togglePasteConfirmDialog,
+      directoryGeneratedTime,
+      searchQuery,
+    } = this.state;
+    const visibleDirectoryLists = {
+      ...directoryLists,
+      [deviceType]: {
+        ...directoryLists[deviceType],
+        nodes: this.filteredNodes(directoryLists[deviceType].nodes),
+      },
+    };
     const { rename, newFolder } = toggleDialog;
     const togglePasteDialog =
       deviceType === DEVICE_TYPE.mtp && fileTransferProgess.toggle;
@@ -2200,7 +2246,9 @@ class FileExplorer extends Component {
           fileExplorerListingType={fileExplorerListingType}
           hideColList={hideColList}
           currentBrowsePath={currentBrowsePath}
-          directoryLists={directoryLists}
+          directoryLists={visibleDirectoryLists}
+          searchQuery={searchQuery}
+          onSearchChange={this._handleSearchChange}
           fileTransferClipboard={fileTransferClipboard}
           mtpDevice={mtpDevice}
           filesDrag={filesDrag}

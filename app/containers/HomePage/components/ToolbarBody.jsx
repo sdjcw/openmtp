@@ -1,6 +1,8 @@
 import React, { PureComponent } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import MenuIcon from '@material-ui/icons/Menu';
+import ViewListIcon from '@material-ui/icons/ViewList';
+import ViewModuleIcon from '@material-ui/icons/ViewModule';
 import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
 import Drawer from '@material-ui/core/Drawer';
@@ -19,7 +21,7 @@ import {
   Confirm as ConfirmDialog,
   Selection as SelectionDialog,
 } from '../../../components/DialogBox';
-import { DEVICE_TYPE, MTP_MODE } from '../../../enums';
+import { DEVICE_TYPE, FILE_EXPLORER_VIEW_TYPE, MTP_MODE } from '../../../enums';
 import { capitalize, isEmpty } from '../../../utils/funcs';
 import { imgsrc } from '../../../utils/imgsrc';
 import { isKalamModeSupported } from '../../../helpers/binaries';
@@ -131,7 +133,15 @@ export default class ToolbarAreaPane extends PureComponent {
       onToolbarAction,
       showLocalPaneOnLeftSide,
       mtpMode,
+      fileExplorerListingType,
+      onViewTypeChange,
     } = this.props;
+
+    const isListView =
+      fileExplorerListingType[deviceType] === FILE_EXPLORER_VIEW_TYPE.list;
+    const viewActionLabel = isListView
+      ? 'Switch to grid view'
+      : 'Switch to list view';
 
     const _toolbarList = this.activeToolbarList({
       toolbarList,
@@ -282,6 +292,25 @@ export default class ToolbarAreaPane extends PureComponent {
                   </Tooltip>
                 );
               })}
+              <Tooltip title={viewActionLabel}>
+                <div
+                  className={`${styles.navBtns} ${styles.noAppDrag} ${styles.viewButton}`}
+                >
+                  <IconButton
+                    aria-label={viewActionLabel}
+                    onClick={() =>
+                      onViewTypeChange(
+                        isListView
+                          ? FILE_EXPLORER_VIEW_TYPE.grid
+                          : FILE_EXPLORER_VIEW_TYPE.list,
+                        deviceType
+                      )
+                    }
+                  >
+                    {isListView ? <ViewModuleIcon /> : <ViewListIcon />}
+                  </IconButton>
+                </div>
+              </Tooltip>
             </div>
           </Toolbar>
         </AppBar>

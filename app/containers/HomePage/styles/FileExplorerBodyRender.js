@@ -5,9 +5,14 @@ export const styles = (theme) => ({
     width: '100%',
     ...mixins({ theme }).noselect,
   },
+  searchBar: {
+    padding: '6px 8px',
+    height: 52,
+    boxSizing: 'border-box',
+  },
   tableWrapper: {
     ...mixins({ theme }).noOutline,
-    height: `calc(100vh - 120px)`,
+    height: `calc(100vh - 172px)`,
     overflowY: 'auto',
     overflowX: 'auto',
     borderBottom: `solid 1px ${theme.palette.fileExplorerThinLineDividerColor}`,
@@ -16,7 +21,7 @@ export const styles = (theme) => ({
       backgroundColor: theme.palette.fileDrop,
     },
     [`&.statusBarActive`]: {
-      height: `calc(100vh - 150px) !important`,
+      height: `calc(100vh - 202px) !important`,
     },
   },
   selectionBox: {

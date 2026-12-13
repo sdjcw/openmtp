@@ -1,6 +1,7 @@
 import React, { PureComponent } from 'react';
 import { withStyles } from '@material-ui/core/styles';
 import Paper from '@material-ui/core/Paper';
+import TextField from '@material-ui/core/TextField';
 import classNames from 'classnames';
 import hotkeys from 'hotkeys-js';
 import FileExplorerTableBodyRender from './FileExplorerTableBodyRender';
@@ -383,6 +384,8 @@ class FileExplorerBodyRender extends PureComponent {
       isStatusBarEnabled,
       fileTransferClipboard,
       mtpDevice,
+      searchQuery,
+      onSearchChange,
       ...parentProps
     } = this.props;
     const { directoryLists } = this.props;
@@ -403,6 +406,20 @@ class FileExplorerBodyRender extends PureComponent {
         elevation={0}
         square
       >
+        <div
+          className={styles.searchBar}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <TextField
+            fullWidth
+            size="small"
+            variant="outlined"
+            placeholder="Search current folder"
+            value={searchQuery}
+            onChange={(event) => onSearchChange(event.target.value)}
+            inputProps={{ 'aria-label': 'Search current folder' }}
+          />
+        </div>
         <div
           tabIndex={-1}
           id={this.fileExplorerBodyWrapperId}
@@ -438,6 +455,7 @@ class FileExplorerBodyRender extends PureComponent {
             <div className={styles.selectionBox} style={selectionBox} />
           )}
           <FileExplorerTableBodyRender
+            searchQuery={searchQuery}
             tableData={this.tableData()}
             deviceType={deviceType}
             currentBrowsePath={currentBrowsePath}

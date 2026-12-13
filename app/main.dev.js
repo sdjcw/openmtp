@@ -132,6 +132,8 @@ async function createWindow() {
       title: `${APP_TITLE}`,
       center: true,
       show: false,
+      width: 1200,
+      height: 800,
       minWidth: 880,
       minHeight: 640,
       titleBarStyle: 'hidden',
@@ -155,7 +157,6 @@ async function createWindow() {
       if (process.env.START_MINIMIZED) {
         mainWindow.minimize();
       } else {
-        mainWindow.maximize();
         mainWindow.show();
         mainWindow.focus();
       }

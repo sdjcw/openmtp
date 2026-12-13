@@ -57,6 +57,21 @@ app.on('browser-window-created', (_, window) => {
         `File explorer panes did not render: ${JSON.stringify(state)}`
       );
       assert.doesNotMatch(state.text, /Whoops!/);
+      assert.equal(window.isMaximized(), false, 'Window starts unmaximized');
+      assert.equal(
+        window.isFullScreen(),
+        false,
+        'Window starts outside full screen'
+      );
+      const viewButtonsAtRight = await window.webContents.executeJavaScript(`
+        Array.from(document.querySelectorAll('button[aria-label^="Switch to "]'))
+          .filter(button => / view$/.test(button.getAttribute('aria-label')))
+          .map(button => {
+            const toolbar = button.closest('header');
+            return toolbar && toolbar.getBoundingClientRect().right - button.getBoundingClientRect().right < 2;
+          })
+      `);
+      assert.deepEqual(viewButtonsAtRight, [true, true]);
       const selectionResult = await window.webContents
         .executeJavaScript(`(async () => {
         const pane = document.querySelector('#file-explorer-body-wrapper-local');
@@ -96,7 +111,34 @@ app.on('browser-window-created', (_, window) => {
         await tick();
         const dragged = selected();
         window.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }));
-        return { range, cleared, dragged };
+        await tick();
+        pane.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }));
+        await tick();
+        const search = pane.parentElement.querySelector('input[aria-label="Search current folder"]');
+        const setSearch = async value => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(search, value);
+          search.dispatchEvent(new Event('input', { bubbles: true }));
+          await tick();
+        };
+        await setSearch('selection-a');
+        click(find(paths[0]));
+        await tick();
+        await setSearch('selection-b');
+        click(find(paths[1]));
+        await tick();
+        await setSearch('selection-c');
+        const header = pane.querySelector('thead input[type="checkbox"]');
+        const headerInitiallyChecked = header.checked;
+        header.click();
+        await tick();
+        await setSearch('selection');
+        const afterSearch = selected();
+        await setSearch('selection-b');
+        pane.querySelector('thead input[type="checkbox"]').click();
+        await tick();
+        await setSearch('selection');
+        const afterDeselectVisible = selected();
+        return { range, cleared, dragged, headerInitiallyChecked, afterSearch, afterDeselectVisible };
       })()`);
       assert.deepEqual(selectionResult.range, [
         'selection-a.txt',
@@ -105,6 +147,16 @@ app.on('browser-window-created', (_, window) => {
       ]);
       assert.deepEqual(selectionResult.cleared, []);
       assert.ok(selectionResult.dragged.includes('selection-a.txt'));
+      assert.equal(selectionResult.headerInitiallyChecked, false);
+      assert.deepEqual(selectionResult.afterSearch, [
+        'selection-a.txt',
+        'selection-b.txt',
+        'selection-c.txt',
+      ]);
+      assert.deepEqual(selectionResult.afterDeselectVisible, [
+        'selection-a.txt',
+        'selection-c.txt',
+      ]);
       console.log(
         'Drag selection, Shift selection and clicking empty space work'
       );

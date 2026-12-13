@@ -111,7 +111,7 @@ class FileExplorerTableBodyGridRender extends PureComponent {
             className={styles.itemCheckBox}
             checked={isSelected}
             onClick={(event) =>
-              onTableClick(item.path, deviceType, event, true, true)
+              onTableClick(item.path, deviceType, event, false, true)
             }
           />
           {item.isFolder ? <RenderFolderIcon /> : <RenderFileIcon />}

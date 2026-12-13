@@ -30,6 +30,7 @@ import {
 import {
   makeAppThemeMode,
   makeHideHiddenFiles,
+  makeFileExplorerListingType,
   makeMtpMode,
   makeShowLocalPaneOnLeftSide,
 } from '../../Settings/selectors';
@@ -38,7 +39,11 @@ import {
   DEVICES_DEFAULT_PATH,
   SUPPORT_PAYPAL_URL,
 } from '../../../constants';
-import { selectMtpMode, toggleSettings } from '../../Settings/actions';
+import {
+  fileExplorerListingType,
+  selectMtpMode,
+  toggleSettings,
+} from '../../Settings/actions';
 import { toggleWindowSizeOnDoubleClick } from '../../../helpers/titlebarDoubleClick';
 import ToolbarBody from './ToolbarBody';
 import { openExternalUrl } from '../../../utils/url';
@@ -572,6 +577,9 @@ const mapDispatchToProps = (dispatch, _) =>
       actionCreateToggleSettings: (data) => (_, __) => {
         dispatch(toggleSettings(data));
       },
+      onViewTypeChange: (value, deviceType) => (_, getState) => {
+        dispatch(fileExplorerListingType({ value }, deviceType, getState));
+      },
     },
     dispatch
   );
@@ -583,6 +591,7 @@ const mapStateToProps = (state, __) => {
     toolbarList: makeToolbarList(state),
     currentBrowsePath: makeCurrentBrowsePath(state),
     hideHiddenFiles: makeHideHiddenFiles(state),
+    fileExplorerListingType: makeFileExplorerListingType(state),
     directoryLists: makeDirectoryLists(state),
     mtpStoragesList: makeMtpStoragesList(state),
     focussedFileExplorerDeviceType: makeFocussedFileExplorerDeviceType(state),

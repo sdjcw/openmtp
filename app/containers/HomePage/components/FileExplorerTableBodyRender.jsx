@@ -2,6 +2,8 @@ import React, { PureComponent } from 'react';
 import { withStyles } from '@material-ui/core/styles';
 import Table from '@material-ui/core/Table';
 import TableBody from '@material-ui/core/TableBody';
+import TableRow from '@material-ui/core/TableRow';
+import TableCell from '@material-ui/core/TableCell';
 import FileExplorerTableHeadRender from './FileExplorerTableHeadRender';
 import FileExplorerTableEmptyRowRender from './FileExplorerTableBodyEmptyRender';
 import FileExplorerTableBodyGridWrapperRender from './FileExplorerTableBodyGridWrapperRender';
@@ -18,7 +20,7 @@ class FileExplorerTableBodyRender extends PureComponent {
   };
 
   ListingSwitcher = (type = FILE_EXPLORER_VIEW_TYPE.grid) => {
-    const { deviceType, directoryLists, tableSort } = this.props;
+    const { deviceType, directoryLists, tableSort, searchQuery } = this.props;
     const { nodes, order, orderBy } = directoryLists[deviceType];
     const _eventTarget = 'tableCellTarget';
 
@@ -29,6 +31,7 @@ class FileExplorerTableBodyRender extends PureComponent {
       case FILE_EXPLORER_VIEW_TYPE.list:
         return (
           <FileExplorerTableBodyListWrapperRender
+            key={searchQuery}
             {...parentProps}
             tableSort={tableSort({
               nodes,
@@ -44,6 +47,7 @@ class FileExplorerTableBodyRender extends PureComponent {
       default:
         return (
           <FileExplorerTableBodyGridWrapperRender
+            key={searchQuery}
             {...parentProps}
             tableSort={tableSort({
               nodes,
@@ -71,6 +75,7 @@ class FileExplorerTableBodyRender extends PureComponent {
       onContextMenuClick,
       onIsDraggable,
       onDragStart,
+      searchQuery,
     } = this.props;
     const { nodes, order, orderBy, queue } = directoryLists[deviceType];
     const { selected } = queue;
@@ -80,7 +85,9 @@ class FileExplorerTableBodyRender extends PureComponent {
     return (
       <Table className={styles.table}>
         <FileExplorerTableHeadRender
-          numSelected={selected.length}
+          numSelected={
+            nodes.filter((node) => selected.includes(node.path)).length
+          }
           order={order}
           orderBy={orderBy}
           onSelectAllClick={onSelectAllClick.bind(this, deviceType)}
@@ -96,7 +103,11 @@ class FileExplorerTableBodyRender extends PureComponent {
             });
           }}
         >
-          {emptyRows ? (
+          {emptyRows && searchQuery && (!isMtp || mtpDevice.isAvailable) ? (
+            <TableRow>
+              <TableCell colSpan={6}>No matching files or folders</TableCell>
+            </TableRow>
+          ) : emptyRows ? (
             <FileExplorerTableEmptyRowRender
               mtpDevice={mtpDevice}
               isMtp={isMtp}
