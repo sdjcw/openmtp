@@ -19,4 +19,11 @@ export const styles = (theme) => ({
       height: `calc(100vh - 150px) !important`,
     },
   },
+  selectionBox: {
+    position: 'fixed',
+    pointerEvents: 'none',
+    zIndex: 10,
+    border: '1px solid #2684ff',
+    backgroundColor: 'rgba(38, 132, 255, 0.18)',
+  },
 });

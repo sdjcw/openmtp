@@ -1842,6 +1842,13 @@ class FileExplorer extends Component {
     actionCreateSelectAllClick({ selected }, isChecked, deviceType);
   };
 
+  _handleSelectionChange = (selected, deviceType) => {
+    const { actionCreateTableClick } = this.props;
+
+    this.selectionAnchor = null;
+    actionCreateTableClick({ selected }, deviceType);
+  };
+
   _handleTableClick = (
     path,
     deviceType,
@@ -1858,6 +1865,34 @@ class FileExplorer extends Component {
     const selectedIndex = selected.indexOf(path);
     let _dontAppend = dontAppend;
     let newSelected = [];
+
+    if (event && event.type === 'click' && event.shiftKey) {
+      const { nodes, order, orderBy } = directoryLists[deviceType];
+      const sorted = this.tableSort({ nodes, order, orderBy });
+      const anchor =
+        this.selectionAnchor &&
+        this.selectionAnchor.deviceType === deviceType &&
+        selected.indexOf(this.selectionAnchor.path) !== -1
+          ? this.selectionAnchor.path
+          : selected[selected.length - 1] || path;
+      const anchorIndex = sorted.findIndex((item) => item.path === anchor);
+      const targetIndex = sorted.findIndex((item) => item.path === path);
+
+      if (anchorIndex !== -1 && targetIndex !== -1) {
+        this.selectionAnchor = { path: anchor, deviceType };
+        newSelected = sorted
+          .slice(
+            Math.min(anchorIndex, targetIndex),
+            Math.max(anchorIndex, targetIndex) + 1
+          )
+          .map((item) => item.path);
+        actionCreateTableClick({ selected: newSelected }, deviceType);
+
+        return;
+      }
+    } else if (event && event.type === 'click') {
+      this.selectionAnchor = { path, deviceType };
+    }
 
     if (shiftKeyAcceleratorEnable && this.keyedAcceleratorList.shift) {
       _dontAppend = false;
@@ -2179,6 +2214,9 @@ class FileExplorer extends Component {
           onContextMenuClick={this._handleContextMenuClick}
           onTableDoubleClick={this._handleTableDoubleClick}
           onTableClick={this._handleTableClick}
+          onSelectionChange={(selected) =>
+            this._handleSelectionChange(selected, deviceType)
+          }
           onIsDraggable={this._handleIsDraggable}
           onExternalFileDragLeave={this._handleExternalFileDragLeave}
           onFocussedFileExplorerDeviceType={

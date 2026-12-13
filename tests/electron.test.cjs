@@ -29,6 +29,13 @@ function createProfile() {
     );
     fs.writeFileSync(path.join(appData, 'identifier.json'), '{}');
     fs.mkdirSync(path.join(profile, 'electron-user-data'));
+    for (const name of [
+      'selection-a.txt',
+      'selection-b.txt',
+      'selection-c.txt',
+    ]) {
+      fs.writeFileSync(path.join(profile, name), 'test');
+    }
     return profile;
   } catch (error) {
     fs.rmSync(profile, { recursive: true, force: true });

@@ -26,6 +26,7 @@ class FileExplorerBodyRender extends PureComponent {
       FILE_EXPLORER_DEFAULT_FOCUSSED_DEVICE_TYPE;
     this.fileExplorerBodyWrapperId = `${FILE_EXPLORER_BODY_WRAPPER_ID}-${deviceType}`;
     this.acceleratorIgnoreList = ['multipleSelectClick'];
+    this.state = { selectionBox: null };
   }
 
   componentDidMount() {
@@ -39,7 +40,108 @@ class FileExplorerBodyRender extends PureComponent {
 
   componentWillUnmount() {
     hotkeys.unbind(this.fileExplorerKeymapString);
+    this.stopSelection();
   }
+
+  startSelection = (event) => {
+    if (
+      event.button !== 0 ||
+      event.target.closest('[data-selection-path], thead, button, input, a')
+    ) {
+      return;
+    }
+
+    const { directoryLists, deviceType } = this.props;
+    const wrapper = this.fileExplorerBodyWrapper;
+
+    this.selectionDrag = {
+      x: event.clientX,
+      y: event.clientY,
+      scrollLeft: wrapper.scrollLeft,
+      scrollTop: wrapper.scrollTop,
+      base:
+        event.metaKey || event.ctrlKey
+          ? directoryLists[deviceType].queue.selected.slice()
+          : [],
+      active: false,
+    };
+    event.preventDefault();
+    wrapper.focus();
+    this.acceleratorFileExplorerTabSwitch(
+      event,
+      'fileExplorerTabSwitch',
+      false
+    );
+    window.addEventListener('mousemove', this.moveSelection);
+    window.addEventListener('mouseup', this.endSelection);
+    window.addEventListener('blur', this.endSelection);
+  };
+
+  moveSelection = (event) => {
+    const drag = this.selectionDrag;
+
+    if (!drag) return;
+
+    if (
+      !drag.active &&
+      Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 4
+    ) {
+      return;
+    }
+
+    drag.active = true;
+    const wrapper = this.fileExplorerBodyWrapper;
+    const bounds = wrapper.getBoundingClientRect();
+    const startX = drag.x - (wrapper.scrollLeft - drag.scrollLeft);
+    const startY = drag.y - (wrapper.scrollTop - drag.scrollTop);
+    const endX = Math.max(bounds.left, Math.min(bounds.right, event.clientX));
+    const endY = Math.max(bounds.top, Math.min(bounds.bottom, event.clientY));
+    const left = Math.max(bounds.left, Math.min(startX, endX));
+    const top = Math.max(bounds.top, Math.min(startY, endY));
+    const right = Math.min(bounds.right, Math.max(startX, endX));
+    const bottom = Math.min(bounds.bottom, Math.max(startY, endY));
+    const selected = drag.base.slice();
+
+    wrapper.querySelectorAll('[data-selection-path]').forEach((node) => {
+      const rect = node.getBoundingClientRect();
+      const path = node.getAttribute('data-selection-path');
+
+      if (
+        rect.left < right &&
+        rect.right > left &&
+        rect.top < bottom &&
+        rect.bottom > top &&
+        selected.indexOf(path) === -1
+      ) {
+        selected.push(path);
+      }
+    });
+    this.setState({
+      selectionBox: { left, top, width: right - left, height: bottom - top },
+    });
+    const { onSelectionChange } = this.props;
+
+    onSelectionChange(selected);
+  };
+
+  endSelection = () => {
+    if (this.selectionDrag && this.selectionDrag.active) {
+      this.suppressSelectionClick = true;
+      setTimeout(() => {
+        this.suppressSelectionClick = false;
+      }, 0);
+      this.setState({ selectionBox: null });
+    }
+
+    this.stopSelection();
+  };
+
+  stopSelection = () => {
+    window.removeEventListener('mousemove', this.moveSelection);
+    window.removeEventListener('mouseup', this.endSelection);
+    window.removeEventListener('blur', this.endSelection);
+    this.selectionDrag = null;
+  };
 
   focusItem = () => {
     const { deviceType } = this.props;
@@ -284,6 +386,7 @@ class FileExplorerBodyRender extends PureComponent {
       ...parentProps
     } = this.props;
     const { directoryLists } = this.props;
+    const { selectionBox } = this.state;
 
     const _eventTarget = 'tableWrapperTarget';
 
@@ -314,7 +417,26 @@ class FileExplorerBodyRender extends PureComponent {
           onDragEnd={this._handleOnDragEnd}
           onDrop={this._handleOnDrop}
           onDragLeave={this._handleExternalFileDragLeave}
+          onMouseDown={this.startSelection}
+          onClickCapture={(event) => {
+            if (this.suppressSelectionClick) {
+              event.stopPropagation();
+              this.suppressSelectionClick = false;
+            } else if (
+              event.button === 0 &&
+              !event.target.closest(
+                '[data-selection-path], thead, button, input, a'
+              )
+            ) {
+              const { onSelectionChange } = this.props;
+
+              onSelectionChange([]);
+            }
+          }}
         >
+          {selectionBox && (
+            <div className={styles.selectionBox} style={selectionBox} />
+          )}
           <FileExplorerTableBodyRender
             tableData={this.tableData()}
             deviceType={deviceType}

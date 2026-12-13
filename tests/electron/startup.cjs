@@ -57,6 +57,57 @@ app.on('browser-window-created', (_, window) => {
         `File explorer panes did not render: ${JSON.stringify(state)}`
       );
       assert.doesNotMatch(state.text, /Whoops!/);
+      const selectionResult = await window.webContents
+        .executeJavaScript(`(async () => {
+        const pane = document.querySelector('#file-explorer-body-wrapper-local');
+        const paths = ['selection-a.txt', 'selection-b.txt', 'selection-c.txt'];
+        const find = name => Array.from(pane.querySelectorAll('[data-selection-path]'))
+          .find(node => node.getAttribute('data-selection-path').endsWith('/' + name));
+        for (let i = 0; i < 100 && !paths.every(find); i++) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        if (!paths.every(find)) throw new Error('Selection fixtures did not appear');
+        const selected = () => paths.filter(name => {
+          const node = find(name);
+          return node.getAttribute('aria-checked') === 'true' || !!node.querySelector('input:checked');
+        });
+        const click = (node, shiftKey = false) => {
+          const target = node.querySelector('input') || node;
+          target.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0, shiftKey }));
+        };
+        const tick = () => new Promise(resolve => setTimeout(resolve, 100));
+        click(find(paths[0]));
+        await tick();
+        click(find(paths[2]), true);
+        await tick();
+        const range = selected();
+        pane.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }));
+        await tick();
+        const cleared = selected();
+        const bounds = pane.getBoundingClientRect();
+        const target = find(paths[0]).getBoundingClientRect();
+        pane.dispatchEvent(new MouseEvent('mousedown', {
+          bubbles: true, button: 0, clientX: bounds.left + 2, clientY: bounds.bottom - 2
+        }));
+        window.dispatchEvent(new MouseEvent('mousemove', {
+          bubbles: true, clientX: (target.left + target.right) / 2,
+          clientY: (target.top + target.bottom) / 2
+        }));
+        await tick();
+        const dragged = selected();
+        window.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }));
+        return { range, cleared, dragged };
+      })()`);
+      assert.deepEqual(selectionResult.range, [
+        'selection-a.txt',
+        'selection-b.txt',
+        'selection-c.txt',
+      ]);
+      assert.deepEqual(selectionResult.cleared, []);
+      assert.ok(selectionResult.dragged.includes('selection-a.txt'));
+      console.log(
+        'Drag selection, Shift selection and clicking empty space work'
+      );
       console.log('Production app starts and renders its main window');
       clearTimeout(timeout);
     } catch (error) {
