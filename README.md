@@ -3,7 +3,7 @@
 - Author: [Ganesh Rathinavel](https://www.linkedin.com/in/ganeshrvel 'Ganesh Rathinavel')
 - Author's Website: [ganeshrvel.com](https://www.ganeshrvel.com 'ganeshrvel.com')
 - License: [MIT](https://github.com/ganeshrvel/openmtp/blob/master/LICENSE 'MIT')
-- System Requirements: macOS 10.14 (Mojave) or higher. macOS 10.13 and earlier have limited support and require OpenMTP v3.1.15 with Legacy MTP mode.
+- System Requirements: macOS 13 (Ventura) or higher. Older macOS versions require an earlier OpenMTP release.
 - Website URL: [https://openmtp.ganeshrvel.com](https://openmtp.ganeshrvel.com/ 'https://openmtp.ganeshrvel.com')
 - Guide: [How to Transfer Files Between Mac and Android or Other MTP Devices using OpenMTP](https://openmtp.ganeshrvel.com/how-to-connect-devices.html 'How to Transfer Files Between Mac and Android or Other MTP Devices using OpenMTP')
 - FAQ: [https://openmtp.ganeshrvel.com/#faq](https://openmtp.ganeshrvel.com/#faq 'https://openmtp.ganeshrvel.com/#faq')
@@ -123,11 +123,13 @@ Do check out the Go package which I've written to build Kalam Kernel: [github.co
 
 Building from source, packaging, publishing and debugging are documented in [DEVELOPMENT.md](DEVELOPMENT.md 'DEVELOPMENT.md').
 
+Run `yarn test` after installing dependencies to build the app and exercise production startup, Electron windows and IPC, and upload and download through the Kalam transfer stack. The transfer tests simulate the native MTP device and check temporary files and callbacks. These tests require macOS and an available graphical session; they use temporary application profiles and do not require a connected device. The startup test terminates its isolated application process after checking the interface, so it does not validate graceful shutdown.
+
 ### Troubleshooting
 
 #### OpenMTP doesn't launch or doesn't work on my Mac
 
-- Check your macOS version first: OpenMTP requires macOS 10.14 (Mojave) or higher
+- Check your macOS version first: OpenMTP requires macOS 13 (Ventura) or higher
 - On macOS 10.13 (High Sierra) and lower, use [OpenMTP v3.1.15](https://github.com/ganeshrvel/openmtp/releases/download/v3.1.15/OpenMTP-3.1.15.dmg 'Download OpenMTP v3.1.15') with the "Legacy" MTP mode: [Running OpenMTP on macOS 10.13 (High Sierra) and lower](#running-openmtp-on-macos-1013-high-sierra-and-lower)
 - Still stuck? See the [troubleshooting guide](https://github.com/ganeshrvel/openmtp/issues/276 'Troubleshooting guide')
 
